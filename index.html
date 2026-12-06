@@ -232,18 +232,18 @@ async function run(){
   }
   $('#run').disabled=false;
   if(!S.results.length){msg('Tidak ada foto yang berhasil diproses. Coba format atau ukuran lain.','err');return}
-  msg(S.results.length+' foto selesai'+(fail?', '+fail+' gagal.':'.'),'ok');
+  msg(S.results.length+' foto selesai'+(fail?', '+fail+' gagal. ':'. ')+'Klik Unduh ZIP di bawah.','ok');
   const ul=$('#res');
   S.results.forEach(r=>{
     const li=document.createElement('li'),s=document.createElement('span');s.textContent=r.name+' ('+Math.round(r.blob.size/1024)+' KB)';
     li.appendChild(s);
-    if(DL){const b=document.createElement('button');b.type='button';b.textContent='Simpan';b.onclick=()=>save(r.name,r.blob);li.appendChild(b)}
+    {const b=document.createElement('button');b.type='button';b.textContent='Simpan';b.onclick=()=>save(r.name,r.blob);li.appendChild(b)}
     ul.appendChild(li);
   });
-  if(DL){$('#zipBtn').hidden=false;$('#zipBtn').textContent='Unduh semua sebagai ZIP ('+S.results.length+' file)'}
-  else msg(S.results.length+' foto selesai, tetapi unduhan tidak tersedia di tampilan ini. Buka artifact ini di claude.ai.','err');
+  $('#zipBtn').hidden=false;$('#zipBtn').textContent='Unduh semua sebagai ZIP ('+S.results.length+' file)';
 }
 async function save(filename,data){
+  if(!DL){const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg('Mengunduh: '+filename,'ok');return}
   try{await DL.save({filename,data});msg('Tersimpan: '+filename,'ok')}
   catch(e){
     if(e&&e.code==='declined')return;
